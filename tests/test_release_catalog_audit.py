@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -20,6 +21,19 @@ else:
 
 @unittest.skipUnless(YAML_AVAILABLE, "PyYAML is required to import release_catalog_audit.py")
 class ReleaseCatalogAuditTests(unittest.TestCase):
+    def test_request_only_sends_github_token_to_github_api(self):
+        with (
+            patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}),
+            patch.object(release_catalog_audit.urllib.request, "urlopen") as urlopen,
+        ):
+            release_catalog_audit.request(release_catalog_audit.KUBERNETES_STABLE_URL, 1)
+            self.assertIsNone(urlopen.call_args.args[0].get_header("Authorization"))
+
+            release_catalog_audit.request(f"{release_catalog_audit.GITHUB_API}/repos/owner/repo", 1)
+            self.assertEqual(
+                urlopen.call_args.args[0].get_header("Authorization"), "Bearer test-token"
+            )
+
     def test_normalize_version_handles_tags_and_digest_pinned_images(self):
         self.assertEqual(release_catalog_audit.normalize_version("v1.36.3\n"), "1.36.3")
         self.assertEqual(

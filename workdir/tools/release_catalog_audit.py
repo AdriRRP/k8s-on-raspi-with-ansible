@@ -78,7 +78,7 @@ def nested_value(mapping: dict[str, Any], path: tuple[str, ...]) -> str:
 
 def request(url: str, timeout: float) -> bytes:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "release-catalog-audit"}
-    if token := os.environ.get("GITHUB_TOKEN"):
+    if url.startswith(f"{GITHUB_API}/") and (token := os.environ.get("GITHUB_TOKEN")):
         headers["Authorization"] = f"Bearer {token}"
     upstream_request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(upstream_request, timeout=timeout) as response:
