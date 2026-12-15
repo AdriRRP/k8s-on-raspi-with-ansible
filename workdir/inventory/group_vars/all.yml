@@ -137,6 +137,8 @@ monitoring_service_type: ClusterIP
 
 prometheus_service_type: "{{ monitoring_service_type }}"
 grafana_service_type: "{{ monitoring_service_type }}"
+grafana_lan_enabled: true
+grafana_lan_ip: "192.168.0.241"
 
 # kubeadm uses self-signed kubelet serving certificates unless a separate
 # serving-certificate approval workflow is configured.

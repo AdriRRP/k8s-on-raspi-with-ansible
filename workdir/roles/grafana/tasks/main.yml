@@ -17,3 +17,6 @@
 
 - name: Include Grafana deployment tasks
   ansible.builtin.import_tasks: deploy.yml
+
+- name: Reconcile Grafana LAN endpoint
+  ansible.builtin.import_tasks: lan.yml

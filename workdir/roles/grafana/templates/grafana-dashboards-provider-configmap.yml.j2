@@ -7,11 +7,12 @@ data:
   dashboards.yaml: |
     apiVersion: 1
     providers:
-      - name: default
+      - name: raspberry-performance
         orgId: 1
-        folder: Kubernetes
+        folder: Performance
+        folderUid: raspberry-performance
         type: file
         disableDeletion: false
         updateIntervalSeconds: 30
         options:
-          path: /var/lib/grafana/dashboards
+          path: /etc/grafana/dashboards

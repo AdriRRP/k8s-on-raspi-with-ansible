@@ -14,10 +14,7 @@
     kubeconfig: "{{ kubeconfig_local_path }}"
 
 - name: Create ClusterRole for Prometheus
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ lookup('template', 'prometheus-clusterrole.yml.j2') | from_yaml }}"
-    kubeconfig: "{{ kubeconfig_local_path }}"
+  ansible.builtin.import_tasks: cluster-role.yml
 
 - name: Create ClusterRoleBinding for Prometheus
   kubernetes.core.k8s:

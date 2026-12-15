@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-lan
+  namespace: {{ monitoring_namespace }}
+data:
+  Caddyfile: |
+    {
+      admin off
+      persist_config off
+      auto_https disable_redirects
+      default_sni {{ grafana_lan_ip }}
+      servers {
+        protocols h1 h2
+      }
+    }
+
+    https://:8443 {
+      tls /tls/tls.crt /tls/tls.key
+      reverse_proxy grafana.{{ monitoring_namespace }}.svc.cluster.local:3000
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana-lan
+  namespace: {{ monitoring_namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana-lan
+  template:
+    metadata:
+      labels:
+        app: grafana-lan
+      annotations:
+        checksum/tls: "{{ lookup('ansible.builtin.file', grafana_lan_pki_dir ~ '/tls.crt') | hash('sha256') }}"
+        checksum/config: "{{ lookup('ansible.builtin.file', role_path ~ '/templates/grafana-lan.yml.j2') | hash('sha256') }}"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: caddy
+          image: {{ grafana_lan_proxy_image }}
+          command: [caddy, run, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
+          ports:
+            - name: https
+              containerPort: 8443
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          readinessProbe:
+            tcpSocket:
+              port: https
+          volumeMounts:
+            - name: caddy-data
+              mountPath: /data
+            - name: config
+              mountPath: /etc/caddy
+              readOnly: true
+            - name: tls
+              mountPath: /tls
+              readOnly: true
+      volumes:
+        - name: caddy-data
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+        - name: config
+          configMap:
+            name: grafana-lan
+        - name: tls
+          secret:
+            secretName: grafana-lan-tls
+            defaultMode: 0440
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-lan
+  namespace: {{ monitoring_namespace }}
+  annotations:
+    metallb.io/loadBalancerIPs: "{{ grafana_lan_ip }}"
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  loadBalancerSourceRanges:
+    - "{{ cluster_node_subnet }}"
+  selector:
+    app: grafana-lan
+  ports:
+    - name: https
+      port: 443
+      targetPort: https

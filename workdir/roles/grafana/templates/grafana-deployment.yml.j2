@@ -94,7 +94,7 @@ spec:
               subPath: dashboards.yaml
               readOnly: true
             - name: dashboards
-              mountPath: /var/lib/grafana/dashboards
+              mountPath: /etc/grafana/dashboards
               readOnly: true
 {% endif %}
             - name: grafana-storage
