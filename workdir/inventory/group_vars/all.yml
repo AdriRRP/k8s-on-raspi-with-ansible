@@ -28,51 +28,52 @@ platform_release_catalog:
         recover_ssh_via_kubernetes_after_reboot: true
         ssh_timeout_before_k8s_recovery: 300
   kubernetes:
-    install_version: "1.37.1"
-    latest_upstream_version: "1.37.1"
+    install_version: "1.37.4"
+    latest_upstream_version: "1.37.4"
     deb_revision: "1.1"
     deb_revisions_by_version:
       "1.36.2": "2.1"
       "1.36.3": "1.1"
       "1.37.0": "1.1"
       "1.37.1": "1.1"
+      "1.37.4": "1.1"
     supported_upgrade_targets:
       "1.31": "1.32.13"
       "1.32": "1.33.13"
       "1.33": "1.34.10"
       "1.34": "1.35.7"
       "1.35": "1.36.3"
-      "1.36": "1.37.1"
+      "1.36": "1.37.4"
   runtime:
-    containerd_version: "2.3.7"
+    containerd_version: "2.3.8"
     containerd_checksums:
-      amd64: "09a1b669ac6d21e7e24c3c33a9805b48987ba5845e8d88f039c47013a0c0025c"
-      arm64: "e08530c6c8a23c612606da5d2832aed9bed8fc7f8c1b41df0f148a701b931d69"
+      amd64: "71ff9e76ddf3091f3e8a19dac67a13ebdaa2c3c6d1202b582d30321208fe6597"
+      arm64: "ee1b7daceef4d6cf649fedd95db041a0594e7e56d46a1608b45f53fb3f6f9567"
     containerd_service_checksum: "1941362cbaa89dd591b99c32b050d82c583d3cd2e5fa63085d7017457ec5fca8"
-    runc_version: "1.5.2"
+    runc_version: "1.6.0"
     runc_checksums:
-      amd64: "599f6f94ff8c5057241eff0d54c3c74f95c34935b6457b33fe545defc61e9488"
-      arm64: "d10ecae898361832a059be2089bab92d158aec54661b18ed7346ed79628b46b0"
-    cni_plugins_version: "1.9.1"
+      amd64: "84da88622bbfa6dcccf52262ef52e81847ff5831190be71fdc7db1358bd199a4"
+      arm64: "604f08e0fabd63a58853210cee48f1edd16aa79bbef15a1a7d8f07f9f4fe2f72"
+    cni_plugins_version: "1.10.0"
     cni_plugins_checksums:
-      amd64: "b98f74a0f8522f0a83867178729c1aa70f2158f90c45a2ca8fa791db1c76b303"
-      arm64: "56171987d3947707c3563db2f4001bccaf50fd63468611b9f3cbecb1375ee7ec"
+      amd64: "ce8603d6a1bd448efba5bd6dc44f38dce349f821aa57e1bb354b52628ebf1853"
+      arm64: "4f25d7f136be368746185fba6557d799cf3e1890f7556d450744ea20d300d68c"
     pause_image: "registry.k8s.io/pause:3.10.2"
   networking:
-    calico_version: "v3.33.0"
-    calico_tigera_checksum: "aef423b36aef8cf86567f92bbe5eea4b4ca105a6fc7dbf43de599c6fa70388ba"
+    calico_version: "v3.33.1"
+    calico_tigera_checksum: "45b60c303e2f00c94bf742fe198a83c435157cd7be3e064cae153afae6d54694"
     calico_custom_resources_checksum: "4fb598a7fce1ad1f8bbfb9004f5efcdb835082e92e06323cb7b8ce60260ed891"
-    metallb_version: "v0.16.1"
-    metallb_manifest_checksum: "bf25feebb7582ca7df845efd52ffbc2960d6cbf4cfc972f47fded9f788b67f0b"
+    metallb_version: "v0.16.2"
+    metallb_manifest_checksum: "e5f7c268f114c446dc60aaad71b7cabf861f637743e033e354d7d48592807c6d"
     node_local_dns_image: >-
       registry.k8s.io/dns/k8s-dns-node-cache:1.26.8@sha256:bc6e64e2c85956af2fcc0aa720086410d41b4f31f378c9a92646fecc85cd4739
   observability:
     prometheus_image: >-
-      prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
+      prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     grafana_image: >-
-      grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f
+      grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     node_exporter_image: >-
-      quay.io/prometheus/node-exporter:v1.12.1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
+      quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
     metrics_server_images:
       "1.31": >-
         registry.k8s.io/metrics-server/metrics-server:v0.8.1@sha256:b2d2efaf5ac3b366ed0f839d2412a2c4279d4fc2a2a733f12c52133faed36c41
@@ -87,7 +88,7 @@ platform_release_catalog:
       "1.36": >-
         registry.k8s.io/metrics-server/metrics-server:v0.9.0@sha256:d9862115e7c7881280d3d75ca26bda8ffc0fc213315979575bf23ce9826205c0
       "1.37": >-
-        registry.k8s.io/metrics-server/metrics-server:v0.9.0@sha256:d9862115e7c7881280d3d75ca26bda8ffc0fc213315979575bf23ce9826205c0
+        registry.k8s.io/metrics-server/metrics-server:v0.9.1@sha256:9b0ba1926e1d3089673f45461c3c1416109dea33b3ba3434048defd380df329b
     kube_state_metrics_images:
       "1.31": >-
         registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.10.1@sha256:af8220f534938de121a694cb7314313a6195c9d494fc30bfa6885b08a276bb82
@@ -102,12 +103,12 @@ platform_release_catalog:
       "1.36": >-
         registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.19.1@sha256:85108987d044b18a098126732f98602df408888c0f7d456241f5abefb9744bc1
       "1.37": >-
-        registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+        registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
   storage:
     nfs_provisioner_image: >-
       registry.k8s.io/sig-storage/nfs-subdir-external-provisioner:v4.0.2@sha256:63d5e04551ec8b5aae83b6f35938ca5ddc50a88d85492d9731810c31591fa4c9
     registry_image: >-
-      ghcr.io/project-zot/zot:v2.1.22@sha256:96cda11459ce6f8c60da3b03f03e9f67fd11b3ae2d82c4c04c92b3c608996080
+      ghcr.io/project-zot/zot:v2.1.24@sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030
   validation:
     smoke_test_image: >-
       busybox:1.37.0@sha256:9db7b59979c38555a39def84a31fb98b5296952f9e3afd4f6f11f05b07adfab0
