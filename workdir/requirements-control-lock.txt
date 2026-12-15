@@ -8,7 +8,7 @@ ansible-compat==26.11.1
 ansible-core==2.22.1
 ansible-lint==26.11.1
 attrs==26.1.0
-black==26.10.1
+black==26.12.0
 bracex==3.2.4
 certifi==2026.11.20
 cffi==2.1.1
@@ -17,9 +17,9 @@ click==8.5.1
 cryptography==51.0.1
 distro==1.9.0
 durationpy==0.12
-filelock==4.3.3
+filelock==4.5.1
 frozenlist==1.8.0
-idna==3.21
+idna==3.22
 Jinja2==3.1.6
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
@@ -30,8 +30,8 @@ mypy_extensions==1.2.0
 oauthlib==4.0.1
 packaging==26.4
 pathspec==1.1.1
-pip==26.3
-platformdirs==4.14.9
+pip==26.3.1
+platformdirs==4.14.10
 propcache==0.5.4
 pycparser==3.12
 pydantic==2.14.4
@@ -46,7 +46,7 @@ resolvelib==1.2.1
 rpds-py==2026.9.1
 ruamel.yaml==0.19.1
 ruamel.yaml.clib==0.2.15
-ruff==0.17.6
+ruff==0.17.7
 six==1.17.0
 subprocess-tee==0.4.2
 typing_extensions==4.16.0
