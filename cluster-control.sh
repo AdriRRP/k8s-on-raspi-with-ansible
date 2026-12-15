@@ -58,7 +58,8 @@ Core lifecycle:
 
 Platform services:
   --nfs | --verify-nfs | --nfs-provisioner
-  --metallb | --registry | --monitoring
+  --metallb | --registry | --monitoring | --grafana-lan
+  --grafana-dashboards
 
 Performance:
   --baseline                      Capture a read-only cluster baseline
@@ -428,6 +429,14 @@ while [[ "$#" -gt 0 ]]; do
     --monitoring)
       mark_operation
       docker_cmd="ansible-playbook -i inventory/hosts.ini playbooks/13-setup-monitoring.yml"
+      ;;
+    --grafana-lan)
+      mark_operation
+      docker_cmd="ansible-playbook -i inventory/hosts.ini playbooks/32-setup-grafana-lan.yml"
+      ;;
+    --grafana-dashboards)
+      mark_operation
+      docker_cmd="ansible-playbook -i inventory/hosts.ini playbooks/33-setup-grafana-dashboards.yml"
       ;;
     --baseline)
       mark_operation

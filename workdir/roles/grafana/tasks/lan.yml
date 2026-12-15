@@ -1,0 +1,111 @@
+---
+- name: Configure Grafana LAN TLS
+  when: grafana_lan_enabled | bool
+  block:
+    - name: Validate Grafana LAN settings
+      ansible.builtin.assert:
+        that:
+          - grafana_service_type == 'ClusterIP'
+          - grafana_lan_ip is match('^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$')
+          - grafana_lan_ip != (registry_lb_ip | default(''))
+
+    - name: Check that the existing private CA is available
+      ansible.builtin.stat:
+        path: "{{ grafana_lan_ca_dir }}/{{ item }}"
+      loop:
+        - ca.crt
+        - ca.key
+      register: grafana_lan_ca_files
+
+    - name: Require existing CA artifacts
+      ansible.builtin.assert:
+        that: grafana_lan_ca_files.results | selectattr('stat.exists') | list | length == 2
+        fail_msg: Run --registry first to initialize the private CA, or configure grafana_lan_ca_dir.
+
+    - name: Create Grafana private certificate directory
+      ansible.builtin.file:
+        path: "{{ grafana_lan_pki_dir }}"
+        state: directory
+        mode: '0700'
+
+    - name: Generate the Grafana leaf private key
+      ansible.builtin.command:
+        argv: [openssl, genpkey, -algorithm, EC, -pkeyopt, "ec_paramgen_curve:P-256",
+               -out, "{{ grafana_lan_pki_dir }}/tls.key"]
+        creates: "{{ grafana_lan_pki_dir }}/tls.key"
+      register: grafana_lan_key
+      no_log: true
+
+    - name: Protect Grafana leaf private key
+      ansible.builtin.file:
+        path: "{{ grafana_lan_pki_dir }}/tls.key"
+        mode: '0600'
+
+    - name: Check certificate trust and IP with 30 days of renewal margin
+      ansible.builtin.command:
+        argv: [openssl, verify, -CAfile, "{{ grafana_lan_ca_dir }}/ca.crt",
+               -verify_ip, "{{ grafana_lan_ip }}", -purpose, sslserver,
+               -attime, "{{ (lookup('ansible.builtin.pipe', 'date +%s') | int + 2592000) | string }}",
+               "{{ grafana_lan_pki_dir }}/tls.crt"]
+      register: grafana_lan_cert
+      changed_when: false
+      failed_when: false
+
+    - name: Sign or renew the Grafana leaf certificate
+      ansible.builtin.command:
+        argv: [openssl, req, -new, -x509, -sha256, -days, "90",
+               -key, "{{ grafana_lan_pki_dir }}/tls.key",
+               -CA, "{{ grafana_lan_ca_dir }}/ca.crt", -CAkey, "{{ grafana_lan_ca_dir }}/ca.key",
+               -subj, "/CN={{ grafana_lan_ip }}",
+               -addext, "subjectAltName=IP:{{ grafana_lan_ip }}",
+               -addext, "basicConstraints=critical,CA:FALSE",
+               -addext, "extendedKeyUsage=serverAuth",
+               -out, "{{ grafana_lan_pki_dir }}/tls.crt"]
+      when: grafana_lan_key is changed or grafana_lan_cert.rc != 0
+      changed_when: true
+
+    - name: Apply Grafana leaf certificate secret
+      kubernetes.core.k8s:
+        definition:
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: grafana-lan-tls
+            namespace: "{{ monitoring_namespace }}"
+          type: kubernetes.io/tls
+          data:
+            tls.crt: "{{ lookup('ansible.builtin.file', grafana_lan_pki_dir ~ '/tls.crt', rstrip=false) | b64encode }}"
+            tls.key: "{{ lookup('ansible.builtin.file', grafana_lan_pki_dir ~ '/tls.key', rstrip=false) | b64encode }}"
+        kubeconfig: "{{ kubeconfig_local_path }}"
+      no_log: true
+
+    - name: Apply Grafana LAN proxy and service
+      kubernetes.core.k8s:
+        definition: "{{ lookup('ansible.builtin.template', 'grafana-lan.yml.j2') | from_yaml_all | list }}"
+        kubeconfig: "{{ kubeconfig_local_path }}"
+
+    - name: Verify Grafana HTTPS through MetalLB
+      ansible.builtin.uri:
+        url: "https://{{ grafana_lan_ip }}/api/health"
+        ca_path: "{{ grafana_lan_ca_dir }}/ca.crt"
+        use_proxy: false
+        follow_redirects: none
+      register: grafana_lan_health
+      retries: 36
+      delay: 5
+      until: grafana_lan_health.status == 200 and grafana_lan_health.json.database | default('') == 'ok'
+
+- name: Remove disabled Grafana LAN endpoint
+  kubernetes.core.k8s:
+    state: absent
+    api_version: "{{ item.api }}"
+    kind: "{{ item.kind }}"
+    name: "{{ item.name }}"
+    namespace: "{{ monitoring_namespace }}"
+    kubeconfig: "{{ kubeconfig_local_path }}"
+  loop:
+    - {api: v1, kind: Service, name: grafana-lan}
+    - {api: apps/v1, kind: Deployment, name: grafana-lan}
+    - {api: v1, kind: ConfigMap, name: grafana-lan}
+    - {api: v1, kind: Secret, name: grafana-lan-tls}
+  when: not (grafana_lan_enabled | bool)

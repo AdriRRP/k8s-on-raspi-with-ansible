@@ -1,0 +1,9 @@
+---
+- name: Reconcile Grafana LAN endpoint without restarting Grafana
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Reconcile ingress proxy
+      ansible.builtin.include_role:
+        name: grafana
+        tasks_from: lan.yml

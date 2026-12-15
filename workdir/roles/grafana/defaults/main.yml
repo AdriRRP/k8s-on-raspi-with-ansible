@@ -5,9 +5,15 @@ grafana_image: "{{ platform_release_catalog.observability.grafana_image }}"
 grafana_admin_user: admin
 grafana_admin_password: ""
 grafana_service_type: ClusterIP
+grafana_lan_enabled: false
+grafana_lan_ip: ""
+grafana_lan_proxy_image: >-
+  caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+grafana_lan_ca_dir: "{{ registry_pki_dir | default(kubernetes_outputs ~ '/registry-pki') }}"
+grafana_lan_pki_dir: "{{ kubernetes_outputs }}/grafana-pki"
 storage_class_name: raspi-nfs-provisioner
 grafana_runtime_node_name: ""
-grafana_provision_bundled_dashboards: false
+grafana_provision_bundled_dashboards: true
 grafana_force_reset_persistent_state: false
 grafana_auto_reset_persistent_state_on_provisioning_failure: false
 grafana_provisioning_failure_log_pattern: "Datasource provisioning error: data source not found"

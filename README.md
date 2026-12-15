@@ -25,7 +25,8 @@ for a homelab or edge lab, not as a highly available production platform.
   `--apply-upgrade`.
 - Nodes are upgraded serially, with preflight checks, drain/uncordon, snapshots
   and post-upgrade verification.
-- Registry and monitoring services default to `ClusterIP`.
+- Monitoring services remain internal, except the dedicated HTTPS Grafana
+  endpoint. The registry also has its own TLS endpoint.
 - Kubernetes workloads have resource limits, health probes and conservative
   security contexts.
 - Control-plane restore exists as experimental code, but its end-to-end
@@ -158,15 +159,36 @@ certificates require a publicly reachable address and six-day renewal; use a
 public DNS name plus an audited ACME challenge if the service is ever exposed to
 the Internet.
 
-Access internal services without exposing them to the LAN:
+### Grafana on the LAN
 
-```bash
-./cluster-control.sh kubectl --kubeconfig /home/ansible/.kube/config \
-  --namespace monitoring port-forward service/grafana 3000:3000
-```
+Open <https://192.168.0.241> after trusting
+`config/.kube/outputs/registry-pki/ca.crt` in macOS Keychain Access. No DNS
+entry is required. Grafana traffic enters through a dedicated Caddy TLS proxy
+and MetalLB; Grafana and Prometheus retain their internal services. Do not
+forward this LAN address from the router.
 
-The Grafana password is stored in
-`config/.kube/outputs/grafana-admin-password`.
+Run `--registry` before `--monitoring` on a new installation to initialize the
+private CA. Run `./cluster-control.sh --grafana-lan` to reconcile only the
+endpoint, without restarting Grafana. Run it at least every 60 days to renew
+the 90-day certificate; monitoring reconciliation also renews it when fewer
+than 30 days remain. Reserve `grafana_lan_ip` in the MetalLB pool, outside DHCP.
+To remove the endpoint, set `grafana_lan_enabled: false` and reconcile.
+
+The Grafana password is stored in `config/.kube/outputs/grafana-admin-password`.
+
+### Performance dashboards
+
+Grafana provisions two dashboards in the **Performance** folder:
+
+- **Raspberry Pi Hardware**: CPU, temperature, frequency, memory, disk usage,
+  I/O pressure, flash write volume and physical network throughput by node.
+- **Kubernetes Performance**: node and pod health, workload CPU and memory,
+  unavailable replicas, restarts, API latency, DNS queries and scrape health.
+
+Run `./cluster-control.sh --grafana-dashboards` to apply them and repair API
+server scrape permissions without restarting Prometheus. First-time dashboard
+mounts roll out Grafana without deleting its persistent storage. Block writes
+are measured by Linux; they do not indicate actual flash wear or undervoltage.
 
 ### Lens metrics
 

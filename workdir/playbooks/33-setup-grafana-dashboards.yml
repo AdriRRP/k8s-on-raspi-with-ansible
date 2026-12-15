@@ -1,0 +1,13 @@
+---
+- name: Configure performance dashboards for the existing monitoring stack
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Allow Prometheus to scrape Kubernetes API server metrics
+      ansible.builtin.include_role:
+        name: prometheus
+        tasks_from: cluster-role.yml
+
+    - name: Provision Grafana performance dashboards
+      ansible.builtin.include_role:
+        name: grafana
